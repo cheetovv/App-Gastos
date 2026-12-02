@@ -8,12 +8,11 @@ import { obtenerTraslados, crearTraslado } from "./services/traslados.js";
 import { crearObjetoDeuda } from "./models/deuda.js";
 import { crearObjetoTraslado } from "./models/traslado.js";
 import { renderTarjetas, renderMovimientos, renderItemsTemporal, renderDeudas, renderTraslados } from "./ui/render.js";
-import { calcularTotalesDelMes } from "./utils/calculos.js";
+import { calcularTotalesDelMes, formatearMonto } from "./utils/calculos.js";
 import { auth, proveedorGoogle } from "./firebase-config.js";
 import { signInWithPopup, signOut, onAuthStateChanged } from "firebase/auth";
-import { formatearMonto } from "./utils/calculos.js";
 
-// ── ESTADO EN MEMORIA ────────────────────────────────────z
+// ── ESTADO EN MEMORIA ────────────────────────────────────
 let itemsActuales = [];
 let idTarjetaEnEdicion = null;
 let idMovimientoEnEdicion = null;
