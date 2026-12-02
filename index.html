@@ -7,10 +7,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
-    <title>gastos-app</title>
-    <script type="module" crossorigin src="/App-Gastos/assets/index-ITZlLBTV.js"></script>
-    <link rel="stylesheet" crossorigin href="/App-Gastos/assets/index-Dp9u7atT.css">
+    <link rel="manifest" href="/App-Gastos/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/App-Gastos/apple-touch-icon.png" />
+    <meta name="theme-color" content="#14201c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Gastos" />
+
+    <title>Gastos</title>
+    <script type="module" crossorigin src="/App-Gastos/assets/index-BA2FV59U.js"></script>
+    <link rel="stylesheet" crossorigin href="/App-Gastos/assets/index-BrR6GcvD.css">
   </head>
   <body>
 
@@ -55,7 +60,6 @@
     <button type="button" class="btn-cerrar-panel">Cerrar</button>
     </div>
 
-    
     <div  class="panel-formulario solo-completa" id="panel-form-movimiento">
       <h2>Movimientos</h2>
       <form id="form-movimiento">
@@ -142,6 +146,26 @@
 <h3>Historial de traslados</h3>
 <ul id="lista-traslados"></ul>
 <button id="btn-ver-mas-traslados">Ver más</button><br>
+
+<!-- Gasto rápido: botón flotante + panel -->
+<button type="button" id="btn-gasto-rapido" class="fab" aria-label="Registrar gasto rápido" hidden>+</button>
+
+<div class="panel-rapido" id="panel-gasto-rapido" role="dialog" aria-labelledby="titulo-gasto-rapido">
+  <form id="form-gasto-rapido">
+    <h2 id="titulo-gasto-rapido">Gasto rápido</h2>
+    <input type="number" id="rapido-monto" class="monto-grande" placeholder="$0"
+           inputmode="decimal" min="0" step="any" required />
+    <div class="chips" id="rapido-chips"></div>
+    <input type="text" id="rapido-categoria" placeholder="Categoría" required />
+    <select id="rapido-tarjeta"></select>
+    <input type="text" id="rapido-nota" placeholder="Nota (opcional)" />
+    <p class="rapido-fecha">Se registra con fecha de hoy.</p>
+    <button type="submit">Guardar gasto</button>
+    <button type="button" id="rapido-cancelar" class="btn-secundario">Cancelar</button>
+  </form>
+</div>
+
+<p class="aviso" id="aviso" role="status" hidden></p>
 
   </body>
 </html>
