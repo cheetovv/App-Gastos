@@ -240,3 +240,107 @@ li button {
     color: var(--text);
   }
 }
+/* ── Gasto rápido ─────────────────────────────────────── */
+.fab {
+  position: fixed;
+  right: max(1rem, calc((100vw - 480px) / 2 + 1rem));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  font-size: 1.8rem;
+  line-height: 1;
+  padding: 0;
+  margin: 0;
+  z-index: 20;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.panel-rapido {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(10, 16, 14, 0.7);
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.panel-rapido.abierto { display: flex; }
+
+.panel-rapido form {
+  width: 100%;
+  max-width: 480px;
+  background: var(--ink);
+  border-top: 1px solid var(--border);
+  border-radius: 14px 14px 0 0;
+  padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+}
+
+.panel-rapido h2 { margin-top: 0; }
+
+.panel-rapido input,
+.panel-rapido select,
+.panel-rapido button {
+  width: 100%;
+  margin-right: 0;
+}
+
+.monto-grande {
+  font-family: var(--mono);
+  font-size: 2rem !important;
+  text-align: center;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.chips button {
+  width: auto !important;
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-weight: 500;
+}
+
+.chips button.activo {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+.rapido-fecha {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin: 0 0 0.75rem;
+}
+
+.btn-secundario {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  margin-top: 0.4rem;
+}
+
+.aviso {
+  position: fixed;
+  left: 50%;
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  z-index: 40;
+  margin: 0;
+}
+
+/* Espacio para que el botón flotante no tape el último elemento */
+body { padding-bottom: 6rem; }

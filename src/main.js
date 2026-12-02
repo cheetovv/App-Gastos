@@ -412,9 +412,142 @@ document.querySelectorAll(".panel-formulario form").forEach((f) => {
   });
 });
 
+// ── GASTO RÁPIDO ─────────────────────────────────────────
+const btnGastoRapido = document.getElementById("btn-gasto-rapido");
+const panelRapido = document.getElementById("panel-gasto-rapido");
+const formRapido = document.getElementById("form-gasto-rapido");
+const rapidoMonto = document.getElementById("rapido-monto");
+const rapidoCategoria = document.getElementById("rapido-categoria");
+const rapidoTarjeta = document.getElementById("rapido-tarjeta");
+const rapidoNota = document.getElementById("rapido-nota");
+const rapidoChips = document.getElementById("rapido-chips");
+const aviso = document.getElementById("aviso");
+
+const CLAVE_CATEGORIAS = "gastoRapido.categorias";
+const CLAVE_TARJETA = "gastoRapido.tarjeta";
+
+function fechaDeHoy() {
+  const hoy = new Date();
+  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+}
+
+function categoriasRecientes() {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_CATEGORIAS)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function recordarCategoria(categoria) {
+  const lista = [categoria, ...categoriasRecientes().filter((c) => c.toLowerCase() !== categoria.toLowerCase())];
+  localStorage.setItem(CLAVE_CATEGORIAS, JSON.stringify(lista.slice(0, 6)));
+}
+
+function pintarChips() {
+  rapidoChips.innerHTML = "";
+  categoriasRecientes().forEach((categoria) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.textContent = categoria;
+    chip.classList.toggle("activo", categoria === rapidoCategoria.value);
+    chip.addEventListener("click", () => {
+      rapidoCategoria.value = categoria;
+      pintarChips();
+    });
+    rapidoChips.appendChild(chip);
+  });
+}
+
+function cargarSelectRapido() {
+  // Copia las opciones del formulario completo y deja elegida la última tarjeta usada.
+  rapidoTarjeta.innerHTML = selectTarjeta.innerHTML;
+  const ultima = localStorage.getItem(CLAVE_TARJETA);
+  if (ultima !== null && [...rapidoTarjeta.options].some((o) => o.value === ultima)) {
+    rapidoTarjeta.value = ultima;
+  }
+}
+
+function abrirGastoRapido() {
+  if (!auth.currentUser) return;
+  formRapido.reset();
+  rapidoCategoria.value = categoriasRecientes()[0] || "";
+  cargarSelectRapido();
+  pintarChips();
+  panelRapido.classList.add("abierto");
+  rapidoMonto.focus();
+}
+
+function cerrarGastoRapido() {
+  panelRapido.classList.remove("abierto");
+}
+
+function mostrarAviso(texto) {
+  aviso.textContent = texto;
+  aviso.hidden = false;
+  clearTimeout(mostrarAviso.temporizador);
+  mostrarAviso.temporizador = setTimeout(() => (aviso.hidden = true), 2500);
+}
+
+btnGastoRapido.addEventListener("click", abrirGastoRapido);
+document.getElementById("rapido-cancelar").addEventListener("click", cerrarGastoRapido);
+panelRapido.addEventListener("click", (evento) => {
+  if (evento.target === panelRapido) cerrarGastoRapido();
+});
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape") cerrarGastoRapido();
+});
+rapidoCategoria.addEventListener("input", pintarChips);
+
+formRapido.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  const monto = Number(rapidoMonto.value);
+  const categoria = rapidoCategoria.value.trim();
+  if (!(monto > 0) || !categoria) return;
+
+  const datosMovimiento = {
+    tipo: "egreso",
+    categoria,
+    fecha: fechaDeHoy(),
+    descripcion: rapidoNota.value.trim(),
+    tarjetaId: rapidoTarjeta.value || null,
+    items: [{ nombre: categoria, precio: monto }],
+    monto
+  };
+
+  recordarCategoria(categoria);
+  localStorage.setItem(CLAVE_TARJETA, rapidoTarjeta.value);
+  cerrarGastoRapido();
+
+  // No se espera la confirmación del servidor: sin conexión, Firestore guarda el gasto
+  // en la caché local y lo sube después, así el panel no se queda colgado.
+  crearMovimiento(datosMovimiento).catch((error) => {
+    console.error(error);
+    mostrarAviso("No se pudo guardar el gasto");
+  });
+  mostrarAviso(navigator.onLine ? `Gasto de $${formatearMonto(monto)} guardado` : "Guardado sin conexión; se sincroniza después");
+  setTimeout(mostrarMovimientos, 300);
+});
+
+// ── PWA ──────────────────────────────────────────────────
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+  });
+}
+
 // ── ARRANQUE ──────────────────────────────────────────────
-onAuthStateChanged(auth, (usuario) => {
+onAuthStateChanged(auth, async (usuario) => {
+  btnGastoRapido.hidden = !usuario;
   if (usuario) {
+    // Atajo del ícono de la app (?accion=gasto): abre el gasto rápido directamente.
+    const parametros = new URLSearchParams(location.search);
+    if (parametros.get("accion") === "gasto") {
+      history.replaceState(null, "", location.pathname);
+      await cargarSelectTarjetas();
+      abrirGastoRapido();
+    }
+
     usuarioActual.textContent = `Sesión iniciada como: ${usuario.email}`;
     btnLogin.style.display = "none";
     btnLogout.style.display = "inline";
